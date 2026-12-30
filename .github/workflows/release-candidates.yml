@@ -1,0 +1,75 @@
+name: Release candidates
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, windows-2025, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        shell: bash
+        run: rustup toolchain install 1.95.0 --profile minimal --component rustfmt --component clippy && rustup default 1.95.0
+      - name: Install Linux system dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libx11-dev libxkbcommon-dev libwayland-dev libgl1-mesa-dev
+      - name: Check workspace
+        shell: bash
+        run: |
+          cargo fmt --all -- --check
+          cargo test --locked --workspace
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Package Unix
+        if: runner.os != 'Windows'
+        shell: bash
+        run: bash packaging/package-unix.sh
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./packaging/package-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pocketfox-${{ matrix.os }}
+          path: artifacts/releases/*
+          if-no-files-found: error
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify release version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=$(cargo metadata --locked --no-deps --format-version 1 | jq -er '.packages[] | select(.name == "pocketfox-core") | .version')
+          [[ "$RELEASE_TAG" == "v$version" ]]
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pocketfox-*
+          merge-multiple: true
+          path: release-assets
+      - name: Verify and publish assets
+        working-directory: release-assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          archives=(*.zip *.tar.gz)
+          [[ ${#archives[@]} == 8 ]]
+          sha256sum "${archives[@]}" > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          gh release create "$RELEASE_TAG" "${archives[@]}" SHA256SUMS --verify-tag --prerelease --title "PocketFox ${RELEASE_TAG#v}" --notes-file ../packaging/RELEASE-NOTES.md

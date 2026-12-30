@@ -1,0 +1,45 @@
+# Rust build output
+/target/
+/**/target/
+/artifacts/
+
+# Local-only experiment code and binaries
+experiments/
+docs/
+docs-old/
+AGENTS.md
+WORKING_RULES.md
+CLAUDE.md
+GEMINI.md
+copilot-instructions.md
+.agents/
+.codex/
+.claude/
+.cursor/
+.github/instructions/
+.github/prompts/
+
+# Python experiment artifacts
+**/.venv/
+**/__pycache__/
+**/*.py[cod]
+**/*.py
+**/*.pyw
+**/*.pyi
+**/*.ipynb
+pyproject.toml
+uv.lock
+.python-version
+requirements*.txt
+Pipfile
+Pipfile.lock
+.env
+.env.*
+**/.env/
+**/node_modules/
+**/.pytest_cache/
+
+# Local operating system and IDE files
+.DS_Store
+.idea/
+.vscode/

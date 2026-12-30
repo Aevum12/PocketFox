@@ -1,0 +1,17 @@
+[package]
+name = "pocketfox-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[features]
+ui-inspection = ["eframe/inspection"]
+
+[dependencies]
+eframe.workspace = true
+image.workspace = true
+pocketfox-core.workspace = true
+regex.workspace = true
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+rfd = "0.17.2"
+tokio.workspace = true

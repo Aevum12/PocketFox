@@ -1,0 +1,27 @@
+[package]
+name = "pocketfox-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+base64 = "0.23"
+encoding_rs = "0.8.44"
+reqwest.workspace = true
+regex.workspace = true
+ring = "0.17"
+serde = { version = "1", features = ["derive"] }
+sha2 = "0.10.9"
+quick-xml = "0.41.0"
+roxmltree = "0.21.2"
+rquickjs = { version = "=0.14.0", features = ["futures"] }
+serde_json = "1.0.107"
+serde_json_path = "0.7.2"
+sxd-document = "0.3.2"
+sxd-xpath = "0.4.2"
+uuid.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tempfile = "3.27"
+memmap2 = "0.9.12"
+zeroize = "1"
